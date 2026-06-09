@@ -1,0 +1,253 @@
+import React, { useState } from 'react';
+import { Gift, DollarSign, BookOpen, CheckCircle, ChevronRight, Phone, MailOpen, ChevronDown } from 'lucide-react';
+
+// Link logo thật của công ty
+const LOGO_URL = "https://balang.com.vn/wp-content/uploads/2023/06/LOGO-BA-LANG-TH.svg"; 
+
+// Link Google Apps Script bạn đã cung cấp
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzTe3hnN_u6FILdac_tfINBRjJgn-txj0cLgxogF1Dkx7CpGa3R_U1wgEryhzCxiPRV/exec";
+
+export default function App() {
+  const [formData, setFormData] = useState({
+    name: '',
+    phone: '',
+    socialLink: '',
+    message: ''
+  });
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isSubmitted, setIsSubmitted] = useState(false);
+  const [showLetter, setShowLetter] = useState(false);
+
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setFormData(prev => ({
+      ...prev,
+      [name]: value
+    }));
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+
+    setIsSubmitting(true);
+    
+    try {
+      // Chuyển sang dùng GET để vượt qua 100% lỗi bảo mật CORS
+      const urlParams = new URLSearchParams(formData);
+
+      // Gửi dữ liệu qua Google Apps Script
+      await fetch(`${SCRIPT_URL}?${urlParams.toString()}`, {
+        method: 'GET',
+        mode: 'no-cors'
+      });
+      
+      setIsSubmitting(false);
+      setIsSubmitted(true);
+      
+    } catch (error) {
+      console.error("Lỗi:", error);
+      alert("Có lỗi kết nối, vui lòng thử lại sau.");
+      setIsSubmitting(false);
+    }
+  };
+
+  // MÀN HÌNH SAU KHI GỬI THÀNH CÔNG
+  if (isSubmitted) {
+    return (
+      <div className="min-h-screen bg-[#F4F4F5] flex items-center justify-center p-4">
+        {/* Nhúng Font Premium từ Google Fonts */}
+        <style dangerouslySetInnerHTML={{__html: `
+          @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Montserrat:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&display=swap');
+          .font-cormorant { font-family: 'Cormorant Garamond', serif; }
+          .font-montserrat { font-family: 'Montserrat', sans-serif; }
+        `}} />
+        <div className="max-w-xl w-full bg-white rounded-2xl shadow-xl border border-slate-100 p-12 text-center animate-fade-in-up font-montserrat">
+          <div className="w-20 h-20 bg-slate-900 rounded-full flex items-center justify-center mx-auto mb-8 shadow-lg shadow-slate-900/20">
+            <CheckCircle className="w-10 h-10 text-amber-500 stroke-[1.5]" />
+          </div>
+          <h2 className="text-4xl font-cormorant font-semibold text-slate-900 mb-4">Gửi thông tin thành công</h2>
+          <p className="text-slate-500 mb-10 leading-relaxed font-light text-[15px]">
+            Cảm ơn bạn đã quan tâm đến việc đồng hành cùng <strong className="text-slate-900 font-medium">Ba Làng TH</strong>. Đội ngũ của chúng tôi sẽ xem xét và liên hệ với bạn trong thời gian sớm nhất.
+          </p>
+          <div className="p-8 bg-slate-50/80 rounded-xl border border-slate-100 mb-10">
+            <p className="text-[17px] text-slate-700 font-cormorant font-medium leading-relaxed italic">
+              "Khác theo cách khó diễn đạt. Nhưng ai cũng cảm được. Cảm ơn bạn đã để một chút Ba Làng TH được góp vào bữa cơm nhà mình."
+            </p>
+          </div>
+          <button 
+            onClick={() => window.location.reload()}
+            className="w-full bg-slate-900 text-white font-medium py-4 rounded-xl hover:bg-slate-800 transition-colors shadow-md tracking-wide text-sm uppercase"
+          >
+            Quay lại trang chủ
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  // MÀN HÌNH ĐIỀN FORM CHÍNH
+  return (
+    <div className="min-h-screen bg-[#F4F4F5] flex items-center justify-center p-4 md:p-8 font-montserrat">
+      {/* Nhúng Font Premium từ Google Fonts */}
+      <style dangerouslySetInnerHTML={{__html: `
+        @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Montserrat:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&display=swap');
+        .font-cormorant { font-family: 'Cormorant Garamond', serif; }
+        .font-montserrat { font-family: 'Montserrat', sans-serif; }
+      `}} />
+      
+      <div className="max-w-2xl w-full bg-white rounded-2xl shadow-2xl overflow-hidden border border-slate-200 transition-all duration-500">
+        
+        {/* Header / Logo */}
+        <div className="bg-white pt-10 pb-6 px-8 flex flex-col items-center">
+          <img 
+            src={LOGO_URL} 
+            alt="Ba Làng TH Since 1627" 
+            className="h-16 md:h-20 w-auto object-contain"
+          />
+        </div>
+
+        {/* THƯ NGỎ (BẬT / TẮT) */}
+        <div className="mx-5 md:mx-10 mb-8 border border-slate-200 rounded-2xl overflow-hidden shadow-sm transition-all duration-300 hover:shadow-md bg-slate-50/50">
+          <button
+            type="button"
+            onClick={() => setShowLetter(!showLetter)}
+            className="w-full flex items-center justify-between p-5 md:p-6 hover:bg-slate-100/50 transition-colors"
+          >
+            <div className="flex items-center gap-4">
+              <div className="w-12 h-12 rounded-full bg-slate-900 flex items-center justify-center text-amber-500 shrink-0 shadow-md">
+                <MailOpen className="w-6 h-6" />
+              </div>
+              <div className="text-left">
+                <h3 className="font-cormorant font-semibold text-[20px] md:text-[22px] text-slate-900 leading-tight">Đọc thư ngỏ</h3>
+                <p className="text-[12px] md:text-[13px] text-slate-500 font-light mt-1">Gửi bạn đã mang mắm Ba Làng TH về nhà...</p>
+              </div>
+            </div>
+            <div className={`transform transition-transform duration-300 shrink-0 ${showLetter ? 'rotate-180' : ''}`}>
+              <ChevronDown className="w-6 h-6 text-slate-400" />
+            </div>
+          </button>
+
+          {/* Nội dung thư (Hiệu ứng mở ra mượt mà) */}
+          <div className={`grid transition-all duration-500 ease-in-out ${showLetter ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'}`}>
+            <div className="overflow-hidden">
+              <div className="bg-slate-900 text-slate-300 p-8 md:p-10 flex flex-col relative">
+                <div className="absolute top-0 left-0 w-full h-full bg-[radial-gradient(circle_at_top_left,_var(--tw-gradient-stops))] from-slate-800/40 via-slate-900 to-slate-950 pointer-events-none"></div>
+                
+                <div className="relative z-10 space-y-5 text-[14.5px] leading-[1.8] font-light text-slate-300/90 font-montserrat">
+                  <p className="text-[26px] md:text-[28px] font-cormorant font-medium text-white mb-6 leading-snug">
+                    Gửi bạn đã mang mắm<br />Ba Làng TH về nhà,
+                  </p>
+                  
+                  <p>Có những điều không nói thành lời.</p>
+                  
+                  <p>Người thân dậy sớm hơn mình một chút, để bữa sáng kịp ấm. Gắp thêm vào bát mình mà không hỏi. Để phần khi biết mình sẽ về muộn.</p>
+                  
+                  <p>Nước mắm thật cũng vậy — không phô trương, không cần giải thích. Chỉ cần mở nắp ra, mùi bay lên, và bữa cơm hôm đó trở thành một điều gì đó hơn là chỉ ăn.</p>
+                  
+                  <p>Ở vùng làng chài Ba Làng, nghề làm mắm đã có hơn 400 năm. Nhà nào cũng có mắm. Mỗi nhà một cách. Nhưng Ba Làng TH là đơn vị duy nhất trong vùng được chứng nhận <strong className="text-amber-500 font-medium tracking-wide">ISO 22000, HACCP, FDA Hoa Kỳ</strong> và <strong className="text-amber-500 font-medium tracking-wide">OCOP 4 Sao</strong> — với nhà máy hiện đại, quy trình kiểm định độc lập, và 25 năm đưa mắm Ba Làng vào hệ thống siêu thị lớn và xuất khẩu.</p>
+                  
+                  <p>Chúng tôi làm vậy không phải để khác biệt cho có. Mà vì tin rằng <em className="text-white font-cormorant text-[18px] tracking-wide">mắm thật cần được làm bằng cách có thể kiểm chứng</em> — để khi mùi bay lên, bạn biết chắc đó là vị của thời gian và sự kiên nhẫn, không phải vị của phụ gia.</p>
+                  
+                  <p>Khác theo cách khó diễn đạt. Nhưng ai cũng cảm được.</p>
+
+                  <div className="mt-8 pt-6 border-t border-slate-700/50">
+                    <p className="text-white font-cormorant font-semibold text-xl tracking-wide">Ba Làng TH</p>
+                    <p className="text-[10px] text-amber-500/80 tracking-[0.3em] uppercase mt-2 font-medium">Since 1627</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* FORM ĐĂNG KÝ */}
+        <div className="px-5 md:px-10 pb-10 flex flex-col justify-center">
+          
+          <div className="mb-8 text-center">
+            <span className="inline-block pb-3 text-amber-600 text-[10px] font-bold tracking-[0.25em] uppercase">
+              Đối tác nội dung (TikTok, Facebook, Shopee)
+            </span>
+            <h2 className="text-[30px] md:text-[34px] font-cormorant font-semibold text-slate-900 mb-3 leading-tight">
+              Tìm người thật,<br />Nói thật về thứ mình ăn
+            </h2>
+            <p className="text-[13px] md:text-[14px] text-slate-500 font-light leading-relaxed max-w-md mx-auto">
+              Chúng tôi đang tìm những người thật — không cần quá nhiều follower, chỉ cần bạn yêu thích mắm truyền thống sạch.
+            </p>
+          </div>
+
+          {/* Quick Benefits */}
+          <div className="flex flex-col sm:flex-row justify-center gap-3 sm:gap-6 mb-10 pb-8 border-b border-slate-100">
+            <div className="flex items-center justify-center gap-3 text-[13px] text-slate-700 font-medium bg-slate-50 py-3 px-5 rounded-full border border-slate-100/50">
+              <DollarSign className="w-4 h-4 text-amber-600" />
+              <span>Hoa hồng hấp dẫn</span>
+            </div>
+            <div className="flex items-center justify-center gap-3 text-[13px] text-slate-700 font-medium bg-slate-50 py-3 px-5 rounded-full border border-slate-100/50">
+              <Gift className="w-4 h-4 text-amber-600" />
+              <span>Mẫu thử miễn phí</span>
+            </div>
+          </div>
+
+          {/* Form */}
+          <form onSubmit={handleSubmit} className="space-y-4 md:space-y-5 font-montserrat">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-5">
+              <input 
+                type="text" 
+                name="name"
+                required
+                value={formData.name}
+                onChange={handleChange}
+                className="w-full px-5 py-3.5 md:py-4 bg-[#F8F9FA] border border-slate-200 focus:border-slate-900 focus:ring-1 focus:ring-slate-900 outline-none transition-all text-slate-800 text-[14px] rounded-xl placeholder:text-slate-400 font-light"
+                placeholder="Họ và Tên *"
+              />
+
+              <input 
+                type="tel" 
+                name="phone"
+                required
+                value={formData.phone}
+                onChange={handleChange}
+                className="w-full px-5 py-3.5 md:py-4 bg-[#F8F9FA] border border-slate-200 focus:border-slate-900 focus:ring-1 focus:ring-slate-900 outline-none transition-all text-slate-800 text-[14px] rounded-xl placeholder:text-slate-400 font-light"
+                placeholder="Số điện thoại / Zalo *"
+              />
+            </div>
+
+            <input 
+              type="url" 
+              name="socialLink"
+              required
+              value={formData.socialLink}
+              onChange={handleChange}
+              className="w-full px-5 py-3.5 md:py-4 bg-[#F8F9FA] border border-slate-200 focus:border-slate-900 focus:ring-1 focus:ring-slate-900 outline-none transition-all text-slate-800 text-[14px] rounded-xl placeholder:text-slate-400 font-light"
+              placeholder="Link kênh TikTok / Facebook / Shopee *"
+            />
+
+            <textarea 
+              name="message"
+              rows="3"
+              value={formData.message}
+              onChange={handleChange}
+              className="w-full px-5 py-3.5 md:py-4 bg-[#F8F9FA] border border-slate-200 focus:border-slate-900 focus:ring-1 focus:ring-slate-900 outline-none transition-all text-slate-800 text-[14px] rounded-xl resize-none placeholder:text-slate-400 font-light"
+              placeholder="Bạn có muốn nhắn nhủ điều gì không? (Không bắt buộc)"
+            ></textarea>
+
+            <button 
+              type="submit" 
+              disabled={isSubmitting}
+              className={`w-full flex items-center justify-center gap-2 bg-slate-900 text-white font-medium py-4 rounded-xl transition-all mt-6 text-[13px] tracking-widest uppercase ${isSubmitting ? 'opacity-75 cursor-not-allowed' : 'hover:bg-slate-800 hover:shadow-xl hover:shadow-slate-900/10'}`}
+            >
+              {isSubmitting ? (
+                <div className="w-5 h-5 border-2 border-slate-500 border-t-white rounded-full animate-spin"></div>
+              ) : (
+                <>
+                  Đăng ký tham gia
+                  <ChevronRight className="w-4 h-4 ml-1" />
+                </>
+              )}
+            </button>
+          </form>
+
+        </div>
+      </div>
+    </div>
+  );
+}
